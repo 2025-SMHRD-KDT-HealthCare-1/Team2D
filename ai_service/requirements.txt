@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+httpx
+python-dotenv
+opencv-python-headless
+ultralytics
+numpy
+pillow

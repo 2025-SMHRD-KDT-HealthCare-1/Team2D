@@ -1,0 +1,50 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: soin-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root1234
+      MYSQL_DATABASE: soin
+      MYSQL_USER: soin
+      MYSQL_PASSWORD: soin1234
+    command: --default-authentication-plugin=mysql_native_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./BackEnd/sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./BackEnd/sql/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+
+  backend:
+    build: ./BackEnd
+    container_name: soin-backend
+    restart: always
+    depends_on:
+      - mysql
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: soin
+      DB_PASSWORD: soin1234
+      DB_NAME: soin
+      AI_BASE_URL: http://ai:8000
+      AI_SHARED_KEY: change-this-key
+      CORS_ALLOW_ALL: "true"
+      SOCKET_ALLOW_ALL: "true"
+      NODE_ENV: production
+      PORT: 3000
+
+  ai:
+    build: ./ai_service
+    container_name: soin-ai
+    restart: always
+    depends_on:
+      - backend
+    environment:
+      BACKEND_URL: http://backend:3000
+      AI_SHARED_KEY: change-this-key
+      DEVICE_ID: 1
+      SUBJECT_ID: 1
+      AI_HEADLESS: "1"
+
+volumes:
+  mysql_data:

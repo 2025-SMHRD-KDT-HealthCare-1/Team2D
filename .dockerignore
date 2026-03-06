@@ -1,0 +1,20 @@
+.git
+.gitignore
+node_modules
+npm-debug.log*
+tmp-*.log
+
+# backend/ai are built by separate Dockerfiles in compose
+BackEnd
+ai_service
+
+# local artifacts
+dist
+build
+**/dist
+**/build
+**/.env
+**/.env.*
+**/venv
+**/.venv
+**/__pycache__
